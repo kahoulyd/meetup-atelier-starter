@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Livret d'atelier DevOps UMMTO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : colonne de lecture + sommaire collant à gauche sur grand écran ; une colonne sur téléphone. */
+:root {
+  --bg: #F6F7F9; --surface: #FFFFFF; --fg: #13233A; --muted: #4A5872; --line: #D8DEE7;
+  --accent: #B04F14; --accent-bg: #FDEEDF; --blue: #2A6AAE; --blue-bg: #E4EEF8;
+  --ok: #1F7A4D; --ok-bg: #E2F3EA; --warn: #8A5A00; --warn-bg: #FFF4D6;
+  --code-bg: #0E1A2B; --code-fg: #E4E9F0; --code-com: #8FA1B6; --code-key: #8CC2EE; --code-str: #F2B279;
+  --f-display: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+  --f-body: 'Inter', 'Segoe UI', Arial, sans-serif;
+  --f-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0D1724; --surface: #142235; --fg: #E6ECF3; --muted: #A9B8CB; --line: #26384F;
+  --accent: #F2A061; --accent-bg: #3A2414; --blue: #8CC2EE; --blue-bg: #13304D;
+  --ok: #6FD3A1; --ok-bg: #12321F; --warn: #F3C969; --warn-bg: #33280A;
+  --code-bg: #08111D; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0D1724; --surface: #142235; --fg: #E6ECF3; --muted: #A9B8CB; --line: #26384F;
+  --accent: #F2A061; --accent-bg: #3A2414; --blue: #8CC2EE; --blue-bg: #13304D;
+  --ok: #6FD3A1; --ok-bg: #12321F; --warn: #F3C969; --warn-bg: #33280A;
+  --code-bg: #08111D; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 16px/1.65 var(--f-body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 0 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+header.top { grid-column: 1 / -1; padding-block: 56px 32px; border-bottom: 1px solid var(--line); }
+.kicker { font: 600 13px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+h1 { font: 700 clamp(32px, 5vw, 52px)/1.05 var(--f-display); letter-spacing: -.02em; margin: 0 0 16px; text-wrap: balance; }
+.lede { font-size: 19px; color: var(--muted); max-width: 64ch; margin: 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding: 0; list-style: none; }
+.facts li { font: 600 13px/1 var(--f-mono); padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; padding-top: 32px; }
+@media (max-width: 900px) { nav.toc { position: static; padding-top: 0; } }
+nav.toc p { font: 600 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: grid; grid-template-columns: 34px 1fr auto; gap: 6px; align-items: baseline; padding: 7px 10px; border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 14px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface); outline: none; }
+nav.toc .n { font: 600 12px var(--f-mono); color: var(--accent); }
+nav.toc .t { font: 12px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress { margin-top: 20px; font-size: 13px; color: var(--muted); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.bar span { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+
+main { min-width: 0; padding-top: 32px; }
+section.step { padding-block: 24px 40px; border-bottom: 1px solid var(--line); }
+section.step:last-of-type { border-bottom: 0; }
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 8px; }
+.step-num { font: 700 15px var(--f-mono); color: var(--accent); }
+h2 { font: 700 30px/1.15 var(--f-display); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+.dur { font: 600 13px var(--f-mono); color: var(--muted); margin-left: auto; }
+h3 { font: 700 19px/1.3 var(--f-display); margin: 32px 0 8px; }
+p, li { max-width: 70ch; }
+.goal { color: var(--muted); font-size: 17px; margin: 0 0 20px; }
+a { color: var(--blue); }
+code { font: 0.9em var(--f-mono); background: var(--blue-bg); padding: 1px 5px; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 12px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tbl { overflow-x: auto; margin: 16px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+
+.code { position: relative; margin: 14px 0; }
+pre { margin: 0; background: var(--code-bg); color: var(--code-fg); padding: 18px 20px; border-radius: 8px; overflow-x: auto; font: 14px/1.6 var(--f-mono); tab-size: 2; }
+pre code { background: none; padding: 0; font: inherit; color: inherit; }
+.code .lbl { position: absolute; top: 0; left: 16px; transform: translateY(-50%); font: 600 11px var(--f-mono); letter-spacing: .08em; background: #EE8A3C; color: #13233A; padding: 3px 8px; border-radius: 4px; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 12px var(--f-mono); background: #1F3556; color: #E4E9F0; border: 1px solid #36506F; border-radius: 5px; padding: 5px 9px; cursor: pointer; }
+.copy:hover, .copy:focus-visible { background: #2A4670; outline: 2px solid #8CC2EE; outline-offset: 1px; }
+.c { color: var(--code-com); } .k { color: var(--code-key); } .s { color: var(--code-str); }
+
+.note { border-radius: 8px; padding: 14px 18px; margin: 16px 0; font-size: 15px; }
+.note > b { display: block; font: 700 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.note.why { background: var(--blue-bg); } .note.why > b { color: var(--blue); }
+.note.warn { background: var(--warn-bg); } .note.warn > b { color: var(--warn); }
+.note p { margin: 0; }
+
+.check { display: flex; gap: 12px; align-items: flex-start; background: var(--ok-bg); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ok); flex: none; }
+.check label { font-size: 15px; cursor: pointer; }
+.check label b { color: var(--ok); }
+
+details.sol { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 16px 0; }
+details.sol summary { cursor: pointer; padding: 12px 16px; font: 600 14px var(--f-mono); color: var(--accent); }
+details.sol summary:focus-visible { outline: 2px solid var(--accent); border-radius: 8px; }
+details.sol > div { padding: 4px 16px 12px; }
+
+ol.steps { padding-left: 22px; } ol.steps li { margin-bottom: 6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.mini h4 { margin: 0 0 6px; font: 700 15px var(--f-display); }
+.mini p { margin: 0; font-size: 14px; color: var(--muted); }
+footer { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 24px; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="kicker">Meetup DevOps &amp; IA · UMMTO · Édition #1 · Atelier pratique</p>
+  <h1>Construire une chaîne DevOps complète</h1>
+  <p class="lede">En deux heures, vous allez emmener une application web de votre éditeur de code jusqu’à un cluster Kubernetes : conteneurisation, pipeline GitHub Actions, publication sur Docker Hub, déploiement et mise à jour sans interruption.</p>
+  <ul class="facts">
+    <li>Durée : 2 h</li><li>En binôme conseillé</li><li>Niveau : L3 / Master</li><li>Prérequis : Git et ligne de commande de base</li>
+  </ul>
+</header>
+
+<nav class="toc" aria-label="Sommaire">
+  <p>Sommaire</p>
+  <ol>
+    <li><a href="#avant"><span class="n">—</span><span>Avant l’atelier</span><span class="t">J-7</span></a></li>
+    <li><a href="#etape-0"><span class="n">0</span><span>Mise en route</span><span class="t">10′</span></a></li>
+    <li><a href="#etape-1"><span class="n">1</span><span>Conteneuriser</span><span class="t">25′</span></a></li>
+    <li><a href="#etape-2"><span class="n">2</span><span>Intégration continue</span><span class="t">20′</span></a></li>
+    <li><a href="#etape-3"><span class="n">3</span><span>Publier l’image</span><span class="t">15′</span></a></li>
+    <li><a href="#etape-4"><span class="n">4</span><span>Déployer sur Kubernetes</span><span class="t">25′</span></a></li>
+    <li><a href="#etape-5"><span class="n">5</span><span>Rolling update</span><span class="t">20′</span></a></li>
+    <li><a href="#bilan"><span class="n">✓</span><span>Bilan et bonus</span><span class="t">5′</span></a></li>
+    <li><a href="#depannage"><span class="n">?</span><span>Dépannage</span><span class="t"></span></a></li>
+    <li><a href="#antiseche"><span class="n">#</span><span>Antisèche</span><span class="t"></span></a></li>
+  </ol>
+  <div class="progress" aria-live="polite"><span id="progress-text">0 point de contrôle validé sur 0</span><div class="bar"><span id="progress-bar"></span></div></div>
+</nav>
+
+<main>
+
+<!-- ================================================================== -->
+<section class="step" id="avant">
+  <div class="step-head"><span class="step-num">—</span><h2>Avant l’atelier : préparer sa machine</h2><span class="dur">à faire chez soi, J-7</span></div>
+  <p class="goal">L’atelier ne laisse pas le temps d’installer les outils. Arrivez avec une machine prête : c’est la condition pour aller au bout.</p>
+
+  <div class="tbl"><table>
+    <tr><th>Outil</th><th>Rôle</th><th>Où le trouver</th></tr>
+    <tr><td><b>Compte GitHub</b></td><td>Héberger le code, exécuter le pipeline</td><td>github.com (pensez au GitHub Student Developer Pack)</td></tr>
+    <tr><td><b>Compte Docker Hub</b></td><td>Registre d’images</td><td>hub.docker.com</td></tr>
+    <tr><td><b>Git</b></td><td>Versionner, pousser</td><td>git-scm.com (sous Windows : Git for Windows, qui fournit Git Bash)</td></tr>
+    <tr><td><b>Visual Studio Code</b></td><td>Éditeur (extensions Docker et YAML conseillées)</td><td>code.visualstudio.com</td></tr>
+    <tr><td><b>Docker Desktop</b></td><td>Construire et lancer des conteneurs</td><td>docs.docker.com/get-docker (Windows : activer WSL 2)</td></tr>
+    <tr><td><b>Minikube</b></td><td>Cluster Kubernetes local</td><td>minikube.sigs.k8s.io</td></tr>
+    <tr><td><b>kubectl</b></td><td>Piloter le cluster</td><td>Fourni avec Docker Desktop, ou kubernetes.io/docs/tasks/tools</td></tr>
+    <tr><td>Python 3.12 <i>(facultatif)</i></td><td>Lancer les tests hors conteneur</td><td>python.org</td></tr>
+  </table></div>
+
+  <p>Configuration minimale conseillée : <b>8 Go de RAM</b>, virtualisation activée dans le BIOS, 15 Go d’espace disque libre.</p>
+
+  <h3>Vérifier l’installation</h3>
+  <div class="code"><span class="lbl">TERMINAL</span><pre><code>git --version
+docker run --rm hello-world        <span class="c"># doit afficher « Hello from Docker! »</span>
+minikube start --driver=docker     <span class="c"># 2 à 5 minutes la première fois</span>
+kubectl get nodes                  <span class="c"># doit afficher un nœud « minikube » en Ready</span>
+minikube stop</code></pre></div>
+
+  <div class="note warn"><b>Machine trop juste ?</b><p>Travaillez en binôme sur la machine la plus puissante, ou utilisez des environnements dans le navigateur : <b>Play with Docker</b> (labs.play-with-docker.com) pour les étapes 1 à 3 et <b>Killercoda</b> (killercoda.com, scénarios Kubernetes) pour les étapes 4 et 5.</p></div>
+
+  <div class="check"><input type="checkbox" id="cp-avant"><label for="cp-avant"><b>Point de contrôle</b> · hello-world s’affiche et <code>kubectl get nodes</code> montre un nœud Ready.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-0">
+  <div class="step-head"><span class="step-num">ÉTAPE 0</span><h2>Mise en route</h2><span class="dur">10 min</span></div>
+  <p class="goal">Obtenir votre propre dépôt GitHub contenant l’application de départ, et vérifier qu’elle fonctionne.</p>
+  <ol class="steps">
+    <li>Ouvrez <a href="https://github.com/kahoulyd/meetup-atelier-starter" target="_blank" rel="noopener">github.com/kahoulyd/meetup-atelier-starter</a>.</li>
+    <li>Cliquez sur <b>Use this template › Create a new repository</b>, nommez-le <code>meetup-devops</code>, visibilité <b>Public</b>, puis <b>Create repository</b>.</li>
+    <li>Clonez votre nouveau dépôt :</li>
+  </ol>
+  <div class="code"><span class="lbl">TERMINAL</span><pre><code>git clone https://github.com/&lt;votre-compte&gt;/meetup-devops.git
+cd meetup-devops
+python -m venv .venv                 <span class="c"># facultatif : vérifier que les tests passent</span>
+pip install -r requirements-dev.txt &amp;&amp; pytest -v</code></pre></div>
+  <p>Aucun pipeline ne se lance pour l’instant : c’est normal, vous ajouterez les déclencheurs du workflow à l’étape 2.</p>
+  <p>Ouvrez le dossier dans VS Code. Explorez <code>app/main.py</code> : quatre routes, <code>/</code>, <code>/api/info</code>, <code>/health</code> et <code>/metrics</code>. Les fichiers marqués <code>TODO</code> sont ceux que vous allez compléter.</p>
+  <div class="note why"><b>Pourquoi un dépôt public ?</b><p>Les minutes GitHub Actions sur les runners standards sont gratuites pour les dépôts publics. Rien de secret n’y sera stocké : les identifiants iront dans les <i>Secrets</i> chiffrés de GitHub.</p></div>
+  <div class="check"><input type="checkbox" id="cp-0"><label for="cp-0"><b>Point de contrôle</b> · votre code est visible sur github.com dans votre dépôt.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-1">
+  <div class="step-head"><span class="step-num">ÉTAPE 1</span><h2>Conteneuriser l’application</h2><span class="dur">25 min</span></div>
+  <p class="goal">Écrire un Dockerfile optimisé, construire l’image, la lancer, puis décrire l’application complète (web + Redis) avec Docker Compose.</p>
+
+  <h3>1.1 Le fichier .dockerignore</h3>
+  <p>Complétez <code>.dockerignore</code> : tout ce qui n’est pas nécessaire à l’exécution doit rester hors de l’image (historique Git, environnements virtuels, caches, fichiers <code>.env</code>, tests).</p>
+
+  <h3>1.2 Le Dockerfile multi-étapes</h3>
+  <p>Complétez les huit <code>TODO</code> du <code>Dockerfile</code>. Rappels de la conférence : version fixée et variante <code>slim</code>, copie de <code>requirements.txt</code> avant le code pour profiter du cache, deux étapes, utilisateur non-root, <code>CMD</code> en forme JSON.</p>
+  <div class="code"><span class="lbl">TERMINAL</span><pre><code>docker build -t meetup-app:1.0.0 .
+docker images meetup-app                     <span class="c"># notez la taille (SIZE)</span>
+docker run -d -p 8000:8000 --name app meetup-app:1.0.0
+curl http://localhost:8000/health             <span class="c"># {"status":"ok","version":"1.0.0"}</span></code></pre></div>
+  <p>Ouvrez <a href="http://localhost:8000" target="_blank" rel="noopener">http://localhost:8000</a> : la page affiche la version et le nom du conteneur. Le compteur de visites indique <code>n/a</code> car Redis n’est pas encore là.</p>
+
+  <h3>1.3 Expérience : le cache des couches</h3>
+  <ol class="steps">
+    <li>Modifiez le texte de <code>MESSAGE</code> dans <code>app/main.py</code>.</li>
+    <li>Relancez <code>docker build -t meetup-app:1.0.1 .</code> et observez : l’étape <code>pip install</code> affiche <code>CACHED</code>.</li>
+    <li>Question : que se passerait-il si le Dockerfile copiait tout le code <i>avant</i> <code>pip install</code> ?</li>
+  </ol>
+  <div class="code"><span class="lbl">NETTOYAGE</span><pre><code>docker rm -f app</code></pre></div>
+
+  <details class="sol"><summary>Voir la solution : Dockerfile et .dockerignore</summary><div>
+  <div class="code"><span class="lbl">DOCKERFILE</span><pre><code><span class="c"># ---- Étape 1 : installer les dépendances ----</span>
+<span class="k">FROM</span> python:3.12-slim <span class="k">AS</span> builder
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> requirements.txt .
+<span class="k">RUN</span> pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+<span class="c"># ---- Étape 2 : image d'exécution minimale ----</span>
+<span class="k">FROM</span> python:3.12-slim
+<span class="k">ENV</span> PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> --from=builder /install /usr/local
+<span class="k">COPY</span> app/ ./app/
+<span class="k">RUN</span> useradd --create-home --uid 10001 appuser
+<span class="k">USER</span> appuser
+<span class="k">EXPOSE</span> 8000
+<span class="k">CMD</span> [<span class="s">"gunicorn"</span>, <span class="s">"--bind"</span>, <span class="s">"0.0.0.0:8000"</span>, <span class="s">"--workers"</span>, <span class="s">"2"</span>, <span class="s">"--access-logfile"</span>, <span class="s">"-"</span>, <span class="s">"app.main:app"</span>]</code></pre></div>
+  <div class="code"><span class="lbl">.DOCKERIGNORE</span><pre><code>.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+tests
+k8s
+*.md
+compose.yaml
+Dockerfile</code></pre></div>
+  </div></details>
+
+  <h3>1.4 Docker Compose : l’application et Redis</h3>
+  <p>Complétez <code>compose.yaml</code>, puis :</p>
+  <div class="code"><span class="lbl">TERMINAL</span><pre><code>docker compose up -d --build
+docker compose ps                  <span class="c"># deux services : web et redis</span>
+docker compose logs -f web         <span class="c"># Ctrl+C pour quitter</span></code></pre></div>
+  <p>Rafraîchissez <a href="http://localhost:8000" target="_blank" rel="noopener">localhost:8000</a> plusieurs fois : le compteur de visites augmente. Faites <code>docker compose down</code> puis <code>up</code> à nouveau : le compteur est conservé grâce au volume. Avec <code>docker compose down -v</code>, il repart de zéro.</p>
+  <details class="sol"><summary>Voir la solution : compose.yaml</summary><div>
+  <div class="code"><span class="lbl">COMPOSE.YAML</span><pre><code><span class="k">services:</span>
+  <span class="k">web:</span>
+    <span class="k">build:</span> .
+    <span class="k">image:</span> meetup-app:local
+    <span class="k">ports:</span>
+      - <span class="s">"8000:8000"</span>
+    <span class="k">environment:</span>
+      <span class="k">REDIS_HOST:</span> redis
+    <span class="k">depends_on:</span>
+      <span class="k">redis:</span>
+        <span class="k">condition:</span> service_healthy
+
+  <span class="k">redis:</span>
+    <span class="k">image:</span> redis:7-alpine
+    <span class="k">volumes:</span>
+      - redis-data:/data
+    <span class="k">healthcheck:</span>
+      <span class="k">test:</span> [<span class="s">"CMD"</span>, <span class="s">"redis-cli"</span>, <span class="s">"ping"</span>]
+      <span class="k">interval:</span> 5s
+      <span class="k">timeout:</span> 3s
+      <span class="k">retries:</span> 5
+
+<span class="k">volumes:</span>
+  <span class="k">redis-data:</span></code></pre></div>
+  </div></details>
+  <div class="code"><span class="lbl">AVANT DE CONTINUER</span><pre><code>docker compose down
+git add . &amp;&amp; git commit -m <span class="s">"feat(docker): Dockerfile multi-étapes et compose"</span> &amp;&amp; git push</code></pre></div>
+  <div class="check"><input type="checkbox" id="cp-1"><label for="cp-1"><b>Point de contrôle</b> · le compteur de visites augmente avec <code>docker compose up</code>, et votre commit est poussé.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-2">
+  <div class="step-head"><span class="step-num">ÉTAPE 2</span><h2>Intégration continue avec GitHub Actions</h2><span class="dur">20 min</span></div>
+  <p class="goal">À chaque push et à chaque pull request, GitHub vérifie automatiquement le style du code et exécute les tests.</p>
+  <p>Complétez le job <code>test</code> et le bloc <code>on:</code> dans <code>.github/workflows/ci-cd.yml</code>, poussez, puis ouvrez l’onglet <b>Actions</b> de votre dépôt.</p>
+  <details class="sol"><summary>Voir la solution : déclencheurs et job test</summary><div>
+  <div class="code"><span class="lbl">.GITHUB/WORKFLOWS/CI-CD.YML</span><pre><code><span class="k">name:</span> ci-cd
+
+<span class="k">on:</span>
+  <span class="k">push:</span>
+    <span class="k">branches:</span> [main]
+  <span class="k">pull_request:</span>
+    <span class="k">branches:</span> [main]
+  <span class="k">workflow_dispatch:</span>
+
+<span class="k">permissions:</span>
+  <span class="k">contents:</span> read
+
+<span class="k">jobs:</span>
+  <span class="k">test:</span>
+    <span class="k">name:</span> Lint et tests
+    <span class="k">runs-on:</span> ubuntu-latest
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> actions/checkout@v4
+      - <span class="k">uses:</span> actions/setup-python@v5
+        <span class="k">with:</span>
+          <span class="k">python-version:</span> <span class="s">"3.12"</span>
+          <span class="k">cache:</span> pip
+      - <span class="k">name:</span> Installer les dépendances
+        <span class="k">run:</span> pip install -r requirements-dev.txt
+      - <span class="k">name:</span> Lint (ruff)
+        <span class="k">run:</span> ruff check .
+      - <span class="k">name:</span> Tests (pytest)
+        <span class="k">run:</span> pytest -v</code></pre></div>
+  </div></details>
+
+  <h3>2.1 Expérience : casser volontairement un test</h3>
+  <ol class="steps">
+    <li>Créez une branche : <code>git switch -c test-rouge</code>.</li>
+    <li>Dans <code>tests/test_main.py</code>, remplacez <code>"ok"</code> par <code>"ko"</code> dans <code>test_health_repond_ok</code>.</li>
+    <li>Poussez la branche et ouvrez une <b>pull request</b> vers <code>main</code> : le contrôle passe au rouge.</li>
+    <li>Cliquez sur le job en échec et lisez le message de pytest. Corrigez, poussez : le contrôle repasse au vert.</li>
+    <li>Fusionnez la pull request, puis revenez sur <code>main</code> : <code>git switch main &amp;&amp; git pull</code>.</li>
+  </ol>
+  <div class="note why"><b>Pour aller plus loin</b><p>Dans <b>Settings › Branches</b> (ou <i>Rules › Rulesets</i>), protégez <code>main</code> : pull request obligatoire et contrôle <code>Lint et tests</code> exigé. Plus personne ne peut fusionner du code qui ne passe pas les tests.</p></div>
+  <div class="check"><input type="checkbox" id="cp-2"><label for="cp-2"><b>Point de contrôle</b> · vous avez vu un pipeline rouge puis vert, et compris pourquoi.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-3">
+  <div class="step-head"><span class="step-num">ÉTAPE 3</span><h2>Publier automatiquement l’image sur Docker Hub</h2><span class="dur">15 min</span></div>
+  <p class="goal">Quand les tests passent sur <code>main</code>, le pipeline construit l’image et la publie, étiquetée avec le SHA du commit.</p>
+  <h3>3.1 Créer un jeton et le confier à GitHub</h3>
+  <ol class="steps">
+    <li>Docker Hub › <b>Account settings › Personal access tokens › Generate new token</b>, droits <b>Read &amp; Write</b>. Copiez-le : il ne sera plus affiché.</li>
+    <li>GitHub › votre dépôt › <b>Settings › Secrets and variables › Actions</b> :
+      <ul><li>onglet <i>Variables</i> : <code>DOCKERHUB_USERNAME</code> = votre identifiant Docker Hub ;</li>
+      <li>onglet <i>Secrets</i> : <code>DOCKERHUB_TOKEN</code> = le jeton.</li></ul></li>
+  </ol>
+  <div class="note warn"><b>Règle d’or</b><p>Jamais de mot de passe ni de jeton dans un fichier du dépôt, même temporairement. Un secret poussé une fois reste dans l’historique Git : il faut alors le révoquer.</p></div>
+  <h3>3.2 Ajouter le job build-push</h3>
+  <p>Décommentez et complétez le job <code>build-push</code>, poussez, et suivez l’onglet Actions. Vérifiez ensuite sur Docker Hub : le dépôt <code>meetup-app</code> contient deux tags, le SHA et <code>latest</code>.</p>
+  <details class="sol"><summary>Voir la solution : job build-push</summary><div>
+  <div class="code"><span class="lbl">À AJOUTER SOUS LE JOB TEST</span><pre><code>  <span class="k">build-push:</span>
+    <span class="k">name:</span> Build et push de l'image
+    <span class="k">needs:</span> test
+    <span class="k">if:</span> github.event_name != 'pull_request'
+    <span class="k">runs-on:</span> ubuntu-latest
+    <span class="k">steps:</span>
+      - <span class="k">uses:</span> docker/setup-buildx-action@v3
+      - <span class="k">uses:</span> docker/login-action@v3
+        <span class="k">with:</span>
+          <span class="k">username:</span> ${{ vars.DOCKERHUB_USERNAME }}
+          <span class="k">password:</span> ${{ secrets.DOCKERHUB_TOKEN }}
+      - <span class="k">uses:</span> docker/build-push-action@v6
+        <span class="k">with:</span>
+          <span class="k">push:</span> true
+          <span class="k">tags:</span> |
+            ${{ vars.DOCKERHUB_USERNAME }}/meetup-app:${{ github.sha }}
+            ${{ vars.DOCKERHUB_USERNAME }}/meetup-app:latest</code></pre></div>
+  <p>Sans étape <code>checkout</code>, <code>build-push-action</code> utilise directement le contexte Git du commit. La version du dépôt de démonstration ajoute un scan Trivy et le cache de build.</p>
+  </div></details>
+  <div class="check"><input type="checkbox" id="cp-3"><label for="cp-3"><b>Point de contrôle</b> · votre image apparaît sur Docker Hub avec un tag égal au SHA de votre dernier commit.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-4">
+  <div class="step-head"><span class="step-num">ÉTAPE 4</span><h2>Déployer sur un cluster Kubernetes local</h2><span class="dur">25 min</span></div>
+  <p class="goal">Faire tourner trois copies de l’application derrière un Service, et observer l’auto-réparation.</p>
+  <h3>4.1 Compléter les manifestes</h3>
+  <p>Complétez <code>k8s/deployment.yaml</code> (sans les probes pour l’instant) et <code>k8s/service.yaml</code>. Remplacez <code>VOTRE_UTILISATEUR</code> par votre identifiant Docker Hub.</p>
+  <div class="code"><span class="lbl">TERMINAL</span><pre><code>minikube start --driver=docker
+kubectl apply -f k8s/
+kubectl get pods -w                 <span class="c"># attendre 3 pods Running, puis Ctrl+C</span>
+minikube service meetup-app --url   <span class="c"># ouvrir l'URL affichée dans le navigateur</span></code></pre></div>
+  <p>Rafraîchissez la page plusieurs fois : le nom du <b>pod</b> change. Le Service répartit les requêtes entre les trois réplicas.</p>
+  <div class="note warn"><b>Sous Windows avec le pilote Docker</b><p><code>minikube service … --url</code> ouvre un tunnel : laissez ce terminal ouvert et utilisez un second terminal pour la suite.</p></div>
+
+  <h3>4.2 Expérience : l’auto-réparation</h3>
+  <div class="code"><span class="lbl">TERMINAL 2</span><pre><code>kubectl get pods                                  <span class="c"># copiez le nom d'un pod</span>
+kubectl delete pod &lt;nom-du-pod&gt;
+kubectl get pods                                  <span class="c"># un nouveau pod est déjà en cours de création</span></code></pre></div>
+  <p>Le contrôleur du Deployment a constaté 2 pods au lieu de 3 et en a recréé un : c’est la boucle de réconciliation vue en conférence.</p>
+
+  <h3>4.3 Expérience : la mise à l’échelle</h3>
+  <div class="code"><span class="lbl">TERMINAL 2</span><pre><code>kubectl scale deployment/meetup-app --replicas=5
+kubectl get pods
+kubectl scale deployment/meetup-app --replicas=3</code></pre></div>
+  <p>Question : si vous relancez <code>kubectl apply -f k8s/</code>, combien de réplicas aurez-vous ? Pourquoi est-il préférable de modifier le fichier YAML plutôt que d’utiliser <code>kubectl scale</code> ?</p>
+
+  <details class="sol"><summary>Voir la solution : deployment.yaml et service.yaml (version de l’étape 4)</summary><div>
+  <div class="code"><span class="lbl">K8S/DEPLOYMENT.YAML</span><pre><code><span class="k">apiVersion:</span> apps/v1
+<span class="k">kind:</span> Deployment
+<span class="k">metadata:</span>
+  <span class="k">name:</span> meetup-app
+<span class="k">spec:</span>
+  <span class="k">replicas:</span> 3
+  <span class="k">selector:</span>
+    <span class="k">matchLabels:</span>
+      <span class="k">app:</span> meetup-app
+  <span class="k">template:</span>
+    <span class="k">metadata:</span>
+      <span class="k">labels:</span>
+        <span class="k">app:</span> meetup-app
+    <span class="k">spec:</span>
+      <span class="k">containers:</span>
+        - <span class="k">name:</span> web
+          <span class="k">image:</span> docker.io/VOTRE_UTILISATEUR/meetup-app:latest
+          <span class="k">ports:</span>
+            - <span class="k">containerPort:</span> 8000</code></pre></div>
+  <div class="code"><span class="lbl">K8S/SERVICE.YAML</span><pre><code><span class="k">apiVersion:</span> v1
+<span class="k">kind:</span> Service
+<span class="k">metadata:</span>
+  <span class="k">name:</span> meetup-app
+<span class="k">spec:</span>
+  <span class="k">type:</span> NodePort
+  <span class="k">selector:</span>
+    <span class="k">app:</span> meetup-app
+  <span class="k">ports:</span>
+    - <span class="k">port:</span> 80
+      <span class="k">targetPort:</span> 8000
+      <span class="k">nodePort:</span> 30080</code></pre></div>
+  </div></details>
+  <div class="check"><input type="checkbox" id="cp-4"><label for="cp-4"><b>Point de contrôle</b> · trois pods tournent, la page s’affiche, et un pod supprimé est recréé automatiquement.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="etape-5">
+  <div class="step-head"><span class="step-num">ÉTAPE 5</span><h2>Mise à jour sans interruption (rolling update)</h2><span class="dur">20 min</span></div>
+  <p class="goal">Livrer une version 1.1.0 pendant que le service répond, prouver qu’aucune requête n’échoue, puis revenir en arrière.</p>
+
+  <h3>5.1 Rendre la mise à jour sûre</h3>
+  <p>Dans <code>k8s/deployment.yaml</code>, complétez la stratégie (<code>maxSurge: 1</code>, <code>maxUnavailable: 0</code>) et ajoutez les sondes de santé, puis réappliquez : <code>kubectl apply -f k8s/</code>.</p>
+  <details class="sol"><summary>Voir la solution : stratégie, probes et ressources</summary><div>
+  <div class="code"><span class="lbl">DANS SPEC</span><pre><code>  <span class="k">strategy:</span>
+    <span class="k">type:</span> RollingUpdate
+    <span class="k">rollingUpdate:</span>
+      <span class="k">maxSurge:</span> 1
+      <span class="k">maxUnavailable:</span> 0</code></pre></div>
+  <div class="code"><span class="lbl">DANS LE CONTENEUR « WEB », SOUS PORTS</span><pre><code>          <span class="k">readinessProbe:</span>
+            <span class="k">httpGet:</span>
+              <span class="k">path:</span> /health
+              <span class="k">port:</span> 8000
+            <span class="k">initialDelaySeconds:</span> 2
+            <span class="k">periodSeconds:</span> 5
+          <span class="k">livenessProbe:</span>
+            <span class="k">httpGet:</span>
+              <span class="k">path:</span> /health
+              <span class="k">port:</span> 8000
+            <span class="k">initialDelaySeconds:</span> 10
+            <span class="k">periodSeconds:</span> 10
+          <span class="k">resources:</span>
+            <span class="k">requests:</span>
+              <span class="k">cpu:</span> 100m
+              <span class="k">memory:</span> 128Mi
+            <span class="k">limits:</span>
+              <span class="k">memory:</span> 256Mi</code></pre></div>
+  </div></details>
+
+  <h3>5.2 Livrer la version 1.1.0</h3>
+  <ol class="steps">
+    <li>Dans <code>app/main.py</code> : <code>APP_VERSION = "1.1.0"</code> et un nouveau <code>MESSAGE</code>.</li>
+    <li><code>git commit -am "feat: version 1.1.0" &amp;&amp; git push</code>, puis attendez que le pipeline soit vert.</li>
+    <li>Récupérez le SHA complet du commit : <code>git rev-parse HEAD</code>.</li>
+  </ol>
+  <p>Dans un terminal, lancez une boucle de requêtes qui affiche la version servie (remplacez l’URL par celle de <code>minikube service</code>) :</p>
+  <div class="code"><span class="lbl">TERMINAL 2 · GIT BASH, LINUX OU MACOS</span><pre><code>URL=http://127.0.0.1:XXXXX
+while true; do curl -s -o /dev/null -w <span class="s">"%{http_code} "</span> $URL/health; curl -s $URL/api/info | grep -o <span class="s">'"version":"[^"]*"'</span>; sleep 0.5; done</code></pre></div>
+  <div class="code"><span class="lbl">TERMINAL 2 · POWERSHELL</span><pre><code>$URL = <span class="s">"http://127.0.0.1:XXXXX"</span>
+while ($true) { try { (Invoke-RestMethod <span class="s">"$URL/api/info"</span>).version } catch { <span class="s">"ERREUR"</span> }; Start-Sleep -Milliseconds 500 }</code></pre></div>
+  <p>Dans un troisième terminal, déclenchez la mise à jour et suivez-la :</p>
+  <div class="code"><span class="lbl">TERMINAL 3</span><pre><code>kubectl set image deployment/meetup-app web=docker.io/&lt;utilisateur&gt;/meetup-app:&lt;sha&gt;
+kubectl rollout status deployment/meetup-app
+kubectl get pods</code></pre></div>
+  <p>Dans la boucle, les réponses passent de <code>1.0.0</code> à <code>1.1.0</code> progressivement, <b>sans aucune erreur</b>. Dans le navigateur, le badge de version change de couleur.</p>
+
+  <h3>5.3 Retour arrière</h3>
+  <div class="code"><span class="lbl">TERMINAL 3</span><pre><code>kubectl rollout history deployment/meetup-app
+kubectl rollout undo deployment/meetup-app       <span class="c"># retour à la version précédente, sans coupure</span></code></pre></div>
+  <div class="note why"><b>Et l’automatisation complète ?</b><p>Ici, c’est vous qui tapez <code>kubectl set image</code>. Dans la démo de la conférence, un <b>runner auto-hébergé</b> exécute cette commande à la fin du pipeline. Voir le bonus B2.</p></div>
+  <div class="check"><input type="checkbox" id="cp-5"><label for="cp-5"><b>Point de contrôle</b> · la version 1.1.0 est servie, la boucle n’a affiché aucune erreur, et le retour arrière fonctionne.</label></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="bilan">
+  <div class="step-head"><span class="step-num">BILAN</span><h2>Ce que vous avez construit</h2><span class="dur">5 min</span></div>
+  <p class="goal">git push → tests automatiques → image versionnée et publiée → déploiement sur Kubernetes → mise à jour sans interruption et retour arrière. C’est la chaîne qu’utilisent les équipes professionnelles, en version réduite.</p>
+  <h3>Grille d’auto-évaluation</h3>
+  <div class="tbl"><table>
+    <tr><th>Je sais…</th><th>Étape</th></tr>
+    <tr><td>expliquer pourquoi copier requirements.txt avant le code accélère les builds</td><td>1</td></tr>
+    <tr><td>lancer une application multi-conteneurs avec Compose</td><td>1</td></tr>
+    <tr><td>lire un workflow GitHub Actions : événement, job, step, needs</td><td>2</td></tr>
+    <tr><td>stocker un secret correctement et publier une image étiquetée par SHA</td><td>3</td></tr>
+    <tr><td>déployer, mettre à l’échelle et diagnostiquer avec kubectl</td><td>4</td></tr>
+    <tr><td>expliquer le rôle de la readiness probe dans un rolling update</td><td>5</td></tr>
+  </table></div>
+  <h3>Bonus pour les plus rapides (ou à la maison)</h3>
+  <div class="grid2">
+    <div class="mini"><h4>B1 · Scanner l’image</h4><p>Ajoutez une étape <code>aquasecurity/trivy-action</code> entre le build et le push, avec <code>severity: CRITICAL</code> et <code>exit-code: "1"</code>.</p></div>
+    <div class="mini"><h4>B2 · Déploiement automatique</h4><p>Installez un runner auto-hébergé (Settings › Actions › Runners) et ajoutez un job <code>deploy</code> sur <code>runs-on: self-hosted</code>. Réservé à un dépôt dont vous contrôlez les contributions.</p></div>
+    <div class="mini"><h4>B3 · Observer</h4><p>Installez Helm, puis la chart <code>prometheus-community/kube-prometheus-stack</code> dans Minikube et explorez Grafana.</p></div>
+    <div class="mini"><h4>B4 · Kind au lieu de Minikube</h4><p>Créez un cluster avec <code>kind create cluster</code> et chargez votre image avec <code>kind load docker-image</code>.</p></div>
+  </div>
+  <div class="check"><input type="checkbox" id="cp-bilan"><label for="cp-bilan"><b>Dernier point</b> · j’ai répondu au formulaire de retour des intervenants.</label></div>
+  <div class="code"><span class="lbl">MÉNAGE EN FIN D’ATELIER</span><pre><code>minikube stop            <span class="c"># ou « minikube delete » pour tout supprimer</span>
+docker compose down -v</code></pre></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="depannage">
+  <div class="step-head"><span class="step-num">?</span><h2>Dépannage</h2></div>
+  <p class="goal">Réflexe : <code>kubectl get pods</code> → <code>kubectl describe pod &lt;nom&gt;</code> (section Events, en bas) → <code>kubectl logs &lt;nom&gt;</code>.</p>
+  <div class="tbl"><table>
+    <tr><th>Symptôme</th><th>Cause probable</th><th>Solution</th></tr>
+    <tr><td><code>Cannot connect to the Docker daemon</code></td><td>Docker Desktop n’est pas démarré</td><td>Lancez Docker Desktop et attendez l’icône « running »</td></tr>
+    <tr><td><code>port is already allocated</code></td><td>Un autre conteneur utilise le port 8000</td><td><code>docker ps</code>, puis <code>docker rm -f &lt;id&gt;</code></td></tr>
+    <tr><td>Le build échoue sur <code>TODO</code></td><td>Un TODO n’a pas été remplacé</td><td>Comparez avec la solution dépliable</td></tr>
+    <tr><td>Job <code>build-push</code> : <code>unauthorized</code></td><td>Jeton absent, erroné ou en lecture seule</td><td>Régénérez un jeton <b>Read &amp; Write</b>, vérifiez les noms exacts de la variable et du secret</td></tr>
+    <tr><td>Pod en <code>ImagePullBackOff</code></td><td>Nom d’image ou tag erroné, dépôt privé, ou limite de téléchargement Docker Hub atteinte</td><td>Vérifiez l’image dans <code>describe</code> ; en dernier recours : <code>minikube image load meetup-app:1.0.0</code> et utilisez ce nom avec <code>imagePullPolicy: IfNotPresent</code></td></tr>
+    <tr><td>Pod en <code>CrashLoopBackOff</code></td><td>L’application plante au démarrage</td><td><code>kubectl logs &lt;pod&gt; --previous</code></td></tr>
+    <tr><td>Deployment refusé : <code>selector does not match template labels</code></td><td>Étiquettes différentes</td><td><code>selector.matchLabels</code> et <code>template.metadata.labels</code> doivent être identiques</td></tr>
+    <tr><td>Erreur YAML <code>mapping values are not allowed</code></td><td>Indentation (tabulation ou espaces incohérents)</td><td>Uniquement des espaces, 2 par niveau</td></tr>
+    <tr><td><code>minikube start</code> échoue sous Windows</td><td>WSL 2 ou virtualisation désactivés</td><td><code>wsl --update</code>, activer la virtualisation dans le BIOS, redémarrer</td></tr>
+    <tr><td>Rolling update bloqué</td><td>La readiness probe des nouveaux pods échoue</td><td><code>kubectl describe pod</code> ; puis <code>kubectl rollout undo</code></td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================== -->
+<section class="step" id="antiseche">
+  <div class="step-head"><span class="step-num">#</span><h2>Antisèche</h2></div>
+  <div class="grid2">
+    <div class="code"><span class="lbl">DOCKER</span><pre><code>docker build -t nom:tag .
+docker run -d -p 8000:8000 --name app nom:tag
+docker ps · docker logs -f app
+docker exec -it app sh
+docker images · docker history nom:tag
+docker rm -f app
+docker compose up -d --build
+docker compose logs -f · docker compose down</code></pre></div>
+    <div class="code"><span class="lbl">KUBECTL</span><pre><code>kubectl apply -f k8s/
+kubectl get pods,deploy,svc -o wide
+kubectl describe pod &lt;pod&gt;
+kubectl logs -f deploy/meetup-app
+kubectl scale deploy/meetup-app --replicas=5
+kubectl set image deploy/meetup-app web=&lt;image&gt;
+kubectl rollout status deploy/meetup-app
+kubectl rollout undo deploy/meetup-app</code></pre></div>
+    <div class="code"><span class="lbl">GIT</span><pre><code>git switch -c ma-branche
+git add . &amp;&amp; git commit -m <span class="s">"feat: ..."</span>
+git push -u origin ma-branche
+git switch main &amp;&amp; git pull
+git log --oneline --graph
+git rev-parse HEAD</code></pre></div>
+    <div class="code"><span class="lbl">MINIKUBE</span><pre><code>minikube start --driver=docker
+minikube status
+minikube service meetup-app --url
+minikube image load nom:tag
+minikube dashboard
+minikube stop · minikube delete</code></pre></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Atelier conçu par Lydia KAHOUADJI et Luc PERIN PANTA pour le Département d’Informatique de l’Université Mouloud Mammeri de Tizi Ouzou. Application de départ, solutions complètes et pipeline de la démo : dépôt <code>meetup-devops-app</code>.
+</footer>
+</div>
+
+<script>
+(function () {
+  // Boutons « Copier » sur chaque bloc de code
+  document.querySelectorAll('.code pre').forEach(function (pre) {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'copy'; btn.textContent = 'Copier';
+    btn.setAttribute('aria-label', 'Copier ce bloc de code');
+    btn.addEventListener('click', function () {
+      var text = pre.innerText;
+      var done = function () { btn.textContent = 'Copié'; setTimeout(function () { btn.textContent = 'Copier'; }, 1500); };
+      var fallback = function () {
+        var range = document.createRange(); range.selectNodeContents(pre);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        btn.textContent = 'Ctrl+C';
+      };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+    pre.parentNode.appendChild(btn);
+  });
+
+  // Points de contrôle mémorisés dans ce navigateur
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.check input'));
+  var KEY = 'atelier-devops-ummto-checks';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  function update() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('progress-text').textContent = n + (n > 1 ? ' points de contrôle validés' : ' point de contrôle validé') + ' sur ' + boxes.length;
+    document.getElementById('progress-bar').style.width = (100 * n / boxes.length) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>
+
+</body>
+</html>

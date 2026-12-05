@@ -1,0 +1,38 @@
+# ATELIER — Étapes 2 et 3 : votre pipeline CI/CD.
+# Solution dans le livret (sections 2 et 3).
+
+name: ci-cd
+
+on:
+  # TODO : déclencher sur push vers main, et sur pull_request vers main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # TODO : installer Python 3.12 (actions/setup-python@v5)
+      # TODO : pip install -r requirements-dev.txt
+      # TODO : ruff check .
+      # TODO : pytest -v
+
+  # ÉTAPE 3 (après avoir créé DOCKERHUB_USERNAME et DOCKERHUB_TOKEN) :
+  # build-push:
+  #   needs: TODO
+  #   if: github.event_name != 'pull_request'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: docker/setup-buildx-action@v3
+  #     - uses: docker/login-action@v3
+  #       with:
+  #         username: TODO
+  #         password: TODO
+  #     - uses: docker/build-push-action@v6
+  #       with:
+  #         push: true
+  #         tags: TODO   # deux tags : :<sha du commit> et :latest
